@@ -1,0 +1,12 @@
+{
+  "name": "hackos-verification",
+  "version": "1.0.0",
+  "description": "HackOS step-by-step verification page prototype",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

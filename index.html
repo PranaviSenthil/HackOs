@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HackOS - Verification & Onboarding</title>
+    <!-- Outfit Font for Headings, Inter for Body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <!-- Background glows -->
+    <div class="glow-orb glow-orb-1"></div>
+    <div class="glow-orb glow-orb-2"></div>
+    <div class="grid-overlay"></div>
+
+    <div class="page-wrapper">
+        <!-- Left Branding Panel (Visible on Desktop) -->
+        <aside class="brand-panel">
+            <div class="brand-header">
+                <div class="logo-group">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.58 20 4 16.42 4 12C4 7.58 7.58 4 12 4C16.42 4 20 7.58 20 12C20 16.42 16.42 20 12 20Z" fill="url(#logo-grad)"/>
+                            <path d="M12 6C8.69 6 6 8.69 6 12C6 15.31 8.69 18 12 18C15.31 18 18 15.31 18 12C18 8.69 15.31 6 12 6ZM12 15C10.34 15 9 13.66 9 12C9 10.34 10.34 9 12 9C13.66 9 15 10.34 15 12C15 13.66 13.66 15 12 15Z" fill="url(#logo-grad)"/>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-title">HackOS</span>
+                        <span class="logo-subtitle">Build Together. Win Together.</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="brand-content">
+                <h1 class="brand-heading">The Complete Operating System for Hackathons.</h1>
+                <p class="brand-description">Discover events, form teams, and connect with relevant developers efficiently inside a single unified platform.</p>
+                
+                <ul class="feature-list">
+                    <li>
+                        <div class="feature-bullet">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <div class="feature-info">
+                            <strong>Intelligent Matchmaking</strong>
+                            <span>Find ideal teammates based on skill proximity, availability, and trust score.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="feature-bullet">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <div class="feature-info">
+                            <strong>AI Role Extraction</strong>
+                            <span>Paste a problem statement and extract structured roles for your team composition.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="feature-bullet">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <div class="feature-info">
+                            <strong>Interactive Workspaces</strong>
+                            <span>Co-work with socket.io-enabled chat, collaboration boards, and task boards.</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="brand-footer">
+                <span>© 2026 HackOS. All rights reserved.</span>
+            </div>
+        </aside>
+
+        <!-- Right Form Panel -->
+        <main class="form-panel">
+            <div class="form-container">
+                <!-- Header -->
+                <header class="app-header">
+                    <div class="logo-group mobile-only">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.58 20 4 16.42 4 12C4 7.58 7.58 4 12 4C16.42 4 20 7.58 20 12C20 16.42 16.42 20 12 20Z" fill="url(#logo-grad)"/>
+                        <path d="M12 6C8.69 6 6 8.69 6 12C6 15.31 8.69 18 12 18C15.31 18 18 15.31 18 12C18 8.69 15.31 6 12 6ZM12 15C10.34 15 9 13.66 9 12C9 10.34 10.34 9 12 9C13.66 9 15 10.34 15 12C15 13.66 13.66 15 12 15Z" fill="url(#logo-grad)"/>
+                        <defs>
+                            <linearGradient id="logo-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#8b5cf6"/>
+                                <stop offset="1" stop-color="#6366f1"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-title">HackOS</span>
+                    <span class="logo-subtitle">Build Together. Win Together.</span>
+                </div>
+            </div>
+            <div class="header-action">
+                Already have an account? <a href="#" class="login-link" id="loginLink">Log in</a>
+            </div>
+        </header>
+
+        <!-- Dynamic Card Component -->
+        <main class="card-wrapper">
+            <!-- STEP 1: EMAIL ENTRY -->
+            <section class="step-card active" id="step1-card">
+                <div class="step-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="20" height="16" x="2" y="4" rx="2"/>
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                    </svg>
+                </div>
+                <h2>Get Started</h2>
+                <p class="subtitle">Enter your email to kickstart your hackathon journey on HackOS.</p>
+
+                <form id="emailForm" class="form-group" novalidate>
+                    <div class="input-wrapper">
+                        <input type="email" id="emailInput" required autocomplete="off" placeholder=" ">
+                        <label for="emailInput">Email Address</label>
+                        <span class="input-glow"></span>
+                        <div class="validation-message" id="emailError">Please enter a valid email address.</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" id="emailSubmitBtn">
+                        <span>Send Verification Code</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-arrow">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                        <div class="spinner hide" id="emailSpinner"></div>
+                    </button>
+                </form>
+
+                <div class="info-banner">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="info-icon">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <span>We protect your data. Your email is encrypted and never shared.</span>
+                </div>
+            </section>
+
+            <!-- STEP 2: OTP VERIFICATION -->
+            <section class="step-card" id="step2-card">
+                <button type="button" class="btn-back" id="backToEmailBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Back</span>
+                </button>
+                
+                <div class="step-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </div>
+                <h2>Verify Your Email</h2>
+                <p class="subtitle">We've sent a 6-digit verification code to <strong class="user-email-placeholder" id="userEmailText">alex.singh@gmail.com</strong></p>
+
+                <div class="otp-container">
+                    <input type="text" maxlength="1" inputmode="numeric" autocomplete="one-time-code" class="otp-input" id="otp1">
+                    <input type="text" maxlength="1" inputmode="numeric" class="otp-input" id="otp2">
+                    <input type="text" maxlength="1" inputmode="numeric" class="otp-input" id="otp3">
+                    <input type="text" maxlength="1" inputmode="numeric" class="otp-input" id="otp4">
+                    <input type="text" maxlength="1" inputmode="numeric" class="otp-input" id="otp5">
+                    <input type="text" maxlength="1" inputmode="numeric" class="otp-input" id="otp6">
+                </div>
+                <div class="validation-message" id="otpError">Invalid code. Please try again.</div>
+
+                <div class="resend-container">
+                    Didn't receive the code? 
+                    <button type="button" class="btn-link" id="resendOtpBtn" disabled>Resend OTP (<span id="otpTimer">45</span>s)</button>
+                </div>
+
+                <button type="button" class="btn btn-primary" id="otpSubmitBtn" disabled>
+                    <span>Verify Email</span>
+                    <div class="spinner hide" id="otpSpinner"></div>
+                </button>
+
+                <div class="info-banner info-banner-security">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="info-icon">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    <div>
+                        <strong>Your security is our priority</strong>
+                        <p>Please do not share this verification code with anyone.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STEP 3: CAPTCHA CHECK -->
+            <section class="step-card" id="step3-card">
+                <button type="button" class="btn-back" id="backToOtpBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Back</span>
+                </button>
+                
+                <div class="step-icon step-icon-bot">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="10" x="3" y="11" rx="2" ry="2"/>
+                        <path d="M12 5v6M8 2h8M12 15h.01M16 15h.01M8 15h.01"/>
+                    </svg>
+                </div>
+                <h2>Security Check</h2>
+                <p class="subtitle">Please complete the verification below to confirm you are not a robot.</p>
+
+                <!-- Premium Slider Captcha Widget -->
+                <div class="captcha-box">
+                    <div class="captcha-checkbox-area" id="captchaCheckboxArea">
+                        <label class="captcha-checkbox-container">
+                            <input type="checkbox" id="captchaCheckbox">
+                            <span class="checkmark"></span>
+                            <span class="captcha-label">I'm not a robot</span>
+                        </label>
+                        <div class="captcha-logo">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="#4f46e5" stroke-width="2"/>
+                                <path d="M12 6V12L16 14" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <span>reCAPTCHA</span>
+                            <small>Privacy - Terms</small>
+                        </div>
+                    </div>
+
+                    <!-- Slide Puzzle Box (revealed when checkbox clicked) -->
+                    <div class="captcha-puzzle-container hide" id="puzzleContainer">
+                        <div class="puzzle-header">
+                            <span>Drag the slider to complete the circuit</span>
+                            <button type="button" class="btn-refresh-puzzle" id="refreshPuzzleBtn" title="Refresh Puzzle">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                    <path d="M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                                    <path d="M16 16h5v5"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="puzzle-canvas-area">
+                            <img src="assets/captcha_bg.png" class="puzzle-bg" id="puzzleBg" alt="Captcha Background">
+                            <div class="puzzle-target-slot" id="puzzleTargetSlot"></div>
+                            <div class="puzzle-drag-piece" id="puzzleDragPiece">
+                                <img src="assets/captcha_bg.png" class="puzzle-drag-img" id="puzzleDragImg" alt="Drag Piece Background">
+                            </div>
+                        </div>
+                        <div class="puzzle-slider-control">
+                            <div class="slider-track" id="sliderTrack">
+                                <div class="slider-fill" id="sliderFill"></div>
+                                <div class="slider-handle" id="sliderHandle">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="9" y1="18" x2="15" y2="12"></line>
+                                        <line x1="9" y1="12" x2="15" y2="6"></line>
+                                    </svg>
+                                </div>
+                                <span class="slider-prompt">Slide right to fit</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="validation-message" id="captchaError">Security check failed. Please try again.</div>
+
+                <button type="button" class="btn btn-primary" id="captchaSubmitBtn" disabled>
+                    <span>Continue</span>
+                    <div class="spinner hide" id="captchaSpinner"></div>
+                </button>
+
+                <div class="info-banner">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="info-icon">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <span>This helps us keep HackOS safe and secure for everyone.</span>
+                </div>
+            </section>
+
+            <!-- STEP 4: SUCCESS & ONBOARDING START -->
+            <section class="step-card" id="step4-card">
+                <div class="success-checkmark-wrapper">
+                    <div class="success-ring"></div>
+                    <div class="success-checkmark">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                
+                <h2>Verification Complete!</h2>
+                <p class="subtitle">Your account has been authenticated. Let's set up your profile to connect with hackers.</p>
+
+                <!-- Optional GitHub Integration Card -->
+                <div class="github-connect-card" id="githubConnectCard">
+                    <div class="github-icon">
+                        <svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28">
+                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                        </svg>
+                    </div>
+                    <div class="github-details">
+                        <strong>Link GitHub Profile <span class="badge">Highly Recommended</span></strong>
+                        <p>Enhance your Trust Score and pre-fill your domain skills automatically.</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="githubConnectBtn">
+                        <span id="githubBtnText">Connect</span>
+                        <div class="spinner spinner-white hide" id="githubSpinner"></div>
+                    </button>
+                </div>
+
+                <div class="profile-preview-card hide" id="profilePreviewCard">
+                    <div class="preview-avatar">
+                        <img src="" alt="Avatar" id="previewAvatarImg">
+                    </div>
+                    <div class="preview-info">
+                        <h4 id="previewName">Alex Singh</h4>
+                        <span id="previewUsername">@alexsingh</span>
+                        <div class="preview-badges">
+                            <span class="preview-badge">Frontend</span>
+                            <span class="preview-badge">React</span>
+                            <span class="preview-badge">3+ Yrs Exp</span>
+                        </div>
+                    </div>
+                    <div class="preview-check-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-primary" id="successProceedBtn">
+                    <span>Create Your Profile</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-arrow">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </button>
+            </section>
+        </main>
+
+        <!-- Progress Tracker Footer -->
+        <footer class="progress-tracker">
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBarFill"></div>
+            </div>
+            
+            <div class="steps-container">
+                <div class="step-item active" id="tracker-step1">
+                    <div class="step-number">
+                        <span class="num">1</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="tick">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <span class="step-label">Email</span>
+                </div>
+                
+                <div class="step-item" id="tracker-step2">
+                    <div class="step-number">
+                        <span class="num">2</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="tick">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <span class="step-label">OTP Verification</span>
+                </div>
+                
+                <div class="step-item" id="tracker-step3">
+                    <div class="step-number">
+                        <span class="num">3</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="tick">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <span class="step-label">Captcha Check</span>
+                </div>
+                
+                <div class="step-item" id="tracker-step4">
+                    <div class="step-number">
+                        <span class="num">4</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="tick">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <span class="step-label">Profile Setup</span>
+                </div>
+            </div>
+        </footer>
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
