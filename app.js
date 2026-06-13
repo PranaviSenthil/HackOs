@@ -45,6 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let countdownTimer = null;
     let isCaptchaSolved = false;
     let isGithubConnected = false;
+    let isFirstTime = true;
 
     // Puzzle State
     let puzzleTargetX = 180; // Default target
@@ -58,6 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('step1-card'),
         document.getElementById('step2-card'),
         document.getElementById('step3-card'),
+        document.getElementById('password-card'),
         document.getElementById('step4-card')
     ];
     
@@ -73,42 +75,55 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- STEP TRANSITION SYSTEM ---
     function goToStep(stepNum) {
-        if (stepNum < 1 || stepNum > 4) return;
+        if (stepNum < 1 || stepNum > 5) return;
         
         // Hide all cards with animations
         stepCards.forEach((card, index) => {
             if (index + 1 === stepNum) {
-                card.style.display = 'flex';
-                // Trigger reflow for transition
-                void card.offsetWidth;
-                card.classList.add('active');
+                if (card) {
+                    card.style.display = 'flex';
+                    // Trigger reflow for transition
+                    void card.offsetWidth;
+                    card.classList.add('active');
+                }
             } else {
-                card.classList.remove('active');
-                // Wait for fade out animation before hiding
-                setTimeout(() => {
-                    if (!card.classList.contains('active')) {
-                        card.style.display = 'none';
-                    }
-                }, 400);
+                if (card) {
+                    card.classList.remove('active');
+                    // Wait for fade out animation before hiding
+                    setTimeout(() => {
+                        if (!card.classList.contains('active')) {
+                            card.style.display = 'none';
+                        }
+                    }, 400);
+                }
             }
         });
 
         // Update Tracker Steps
         trackerSteps.forEach((item, index) => {
-            const stepVal = index + 1;
-            if (stepVal < stepNum) {
-                item.classList.add('complete');
-                item.classList.remove('active');
-            } else if (stepVal === stepNum) {
-                item.classList.add('active');
-                item.classList.remove('complete');
-            } else {
-                item.classList.remove('active', 'complete');
+            const trackerStepVal = index + 1;
+            let activeStepVal = stepNum;
+            if (stepNum === 4) {
+                activeStepVal = 3; // Keep Captcha step active while setting password
+            } else if (stepNum === 5) {
+                activeStepVal = 4; // Profile Setup
+            }
+
+            if (item) {
+                if (trackerStepVal < activeStepVal) {
+                    item.classList.add('complete');
+                    item.classList.remove('active');
+                } else if (trackerStepVal === activeStepVal) {
+                    item.classList.add('active');
+                    item.classList.remove('complete');
+                } else {
+                    item.classList.remove('active', 'complete');
+                }
             }
         });
 
         // Update Progress Bar Line Width
-        const progressPercentages = ['0%', '33.3%', '66.6%', '100%'];
+        const progressPercentages = ['0%', '33.3%', '66.6%', '66.6%', '100%'];
         progressBarFill.style.width = progressPercentages[stepNum - 1];
         
         currentStep = stepNum;
@@ -118,6 +133,11 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => {
                 const firstOtp = document.getElementById('otp1');
                 if (firstOtp) firstOtp.focus();
+            }, 100);
+        } else if (stepNum === 4) {
+            setTimeout(() => {
+                const pwdInput = document.getElementById('passwordInput');
+                if (pwdInput) pwdInput.focus();
             }, 100);
         }
     }
@@ -193,44 +213,31 @@ document.addEventListener('DOMContentLoaded', () => {
         emailSpinner.classList.remove('hide');
 
         try {
-            const { data, error } = await supabaseClient.auth.signInWithOtp({
-                email: email
+            const response = await fetch('/api/send-otp', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ email })
             });
 
-            if (error) {
-                throw error;
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Failed to send verification code.');
             }
 
             userEmail = email;
             document.getElementById('userEmailText').textContent = email;
             
-            showToast('OTP code sent successfully to ' + email, 'success');
+            showToast(result.message || 'OTP code sent successfully to ' + email, 'success');
             goToStep(2);
             startResendTimer();
         } catch (err) {
-            console.error('Supabase OTP Send Error:', err);
-            
-            // Check if rate limit was hit
-            const isRateLimit = err.message && (err.message.toLowerCase().includes('rate limit') || err.status === 429);
-            
-            if (isRateLimit) {
-                userEmail = email;
-                document.getElementById('userEmailText').textContent = email;
-                
-                showToast('Email rate limit hit! Running in Dev Mode.', 'warning');
-                goToStep(2);
-                startResendTimer();
-                
-                // Show developer instruction warning
-                otpError.style.display = 'flex';
-                otpError.style.color = 'var(--warning)';
-                otpError.innerHTML = '<span>⚠️ Supabase rate limit hit. Dev Mode Active: Use code <strong>123456</strong> to verify.</span>';
-            } else {
-                emailInput.parentElement.classList.add('error');
-                emailError.style.display = 'flex';
-                emailError.textContent = err.message || 'Failed to send OTP code. Please try again.';
-                showToast(err.message || 'Failed to send OTP code.', 'error');
-            }
+            console.error('OTP Send Error:', err);
+            emailInput.parentElement.classList.add('error');
+            emailError.style.display = 'flex';
+            emailError.textContent = err.message || 'Failed to send OTP code. Please try again.';
+            showToast(err.message || 'Failed to send OTP code.', 'error');
         } finally {
             emailSubmitBtn.disabled = false;
             emailSpinner.classList.add('hide');
@@ -334,7 +341,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // OTP Resend Timer
     function startResendTimer() {
         clearInterval(countdownTimer);
-        let timeLeft = 45;
+        let timeLeft = 60;
         resendOtpBtn.disabled = true;
         otpTimerEl.textContent = timeLeft;
 
@@ -362,18 +369,23 @@ document.addEventListener('DOMContentLoaded', () => {
         otpError.style.display = 'none';
 
         try {
-            const { data, error } = await supabaseClient.auth.signInWithOtp({
-                email: userEmail
+            const response = await fetch('/api/send-otp', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ email: userEmail })
             });
 
-            if (error) {
-                throw error;
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Failed to resend code.');
             }
 
-            showToast('A new verification code has been sent.', 'success');
+            showToast(result.message || 'A new verification code has been sent.', 'success');
             startResendTimer();
         } catch (err) {
-            console.error('Supabase OTP Resend Error:', err);
+            console.error('OTP Resend Error:', err);
             showToast(err.message || 'Failed to resend code. Please try again.', 'error');
             resendOtpBtn.disabled = false;
         }
@@ -397,21 +409,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            const { data, error } = await supabaseClient.auth.verifyOtp({
-                email: userEmail,
-                token: enteredCode,
-                type: 'email'
+            const response = await fetch('/api/verify-otp', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ email: userEmail, otp: enteredCode })
             });
 
-            if (error) {
-                throw error;
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Verification failed.');
             }
 
-            showToast('Email verified successfully!', 'success');
+            showToast(result.message || 'Email verified successfully!', 'success');
             goToStep(3);
             initializePuzzleCaptcha();
         } catch (err) {
-            console.error('Supabase OTP verification error:', err);
+            console.error('OTP verification error:', err);
             otpSubmitBtn.disabled = false;
             otpError.style.display = 'flex';
             otpError.style.color = 'var(--error)';
@@ -570,10 +585,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
             showToast('Security verification passed!', 'success');
             
-            // Automatically advance to Step 4 after a brief delay
+            // Automatically advance to next step after a brief delay
             setTimeout(() => {
                 puzzleContainer.classList.add('hide');
-                goToStep(4);
+                if (isFirstTime) {
+                    goToStep(4); // Set Password card
+                } else {
+                    goToStep(5); // Skip password card, go to onboarding complete
+                }
             }, 1200);
         } else {
             // Failed, bounce back
@@ -601,11 +620,15 @@ document.addEventListener('DOMContentLoaded', () => {
         captchaSubmitBtn.disabled = true;
         captchaSpinner.classList.remove('hide');
 
-        setTimeout(() => {
-            captchaSpinner.classList.add('hide');
-            showToast('Security verification completed.', 'success');
-            goToStep(4);
-        }, 1000);
+            setTimeout(() => {
+                captchaSpinner.classList.add('hide');
+                showToast('Security verification completed.', 'success');
+                if (isFirstTime) {
+                    goToStep(4);
+                } else {
+                    goToStep(5);
+                }
+            }, 1000);
     });
 
     backToOtpBtn.addEventListener('click', () => {
@@ -658,11 +681,162 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 600);
     });
 
-    // Mock Login Link notification
-    document.getElementById('loginLink').addEventListener('click', (e) => {
-        e.preventDefault();
-        showToast('Sign-in portal unavailable in this onboarding demo.', 'error');
-    });
+    // Toggle Login Toggle Container delegation
+    const loginToggleContainer = document.getElementById('loginToggleContainer');
+    let isShowingLogin = false;
+
+    function handleToggleClick(e) {
+        if (e.target && e.target.id === 'loginLink') {
+            e.preventDefault();
+            isShowingLogin = !isShowingLogin;
+            const signupForm = document.getElementById('signupFormWrapper');
+            const loginForm = document.getElementById('loginFormWrapper');
+            
+            if (isShowingLogin) {
+                if (signupForm) signupForm.style.display = 'none';
+                if (loginForm) loginForm.style.display = 'block';
+                loginToggleContainer.innerHTML = `Don't have an account? <a href="#" class="login-link" id="loginLink">Sign up</a>`;
+            } else {
+                if (signupForm) signupForm.style.display = 'block';
+                if (loginForm) loginForm.style.display = 'none';
+                loginToggleContainer.innerHTML = `Already have an account? <a href="#" class="login-link" id="loginLink">Log in</a>`;
+            }
+        }
+    }
+
+    if (loginToggleContainer) {
+        loginToggleContainer.addEventListener('click', handleToggleClick);
+    }
+
+    // --- LOGIN FORM SUBMISSION ---
+    const loginForm = document.getElementById('loginForm');
+    const loginEmailInput = document.getElementById('loginEmailInput');
+    const loginPasswordInput = document.getElementById('loginPasswordInput');
+    const loginError = document.getElementById('loginError');
+    const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+    const loginSpinner = document.getElementById('loginSpinner');
+
+    if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = loginEmailInput.value.trim();
+            const password = loginPasswordInput.value;
+
+            if (!email || !password) {
+                loginError.textContent = 'Please fill in all fields.';
+                loginError.style.display = 'flex';
+                return;
+            }
+
+            loginError.style.display = 'none';
+            loginSubmitBtn.disabled = true;
+            loginSpinner.classList.remove('hide');
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Login failed.');
+                }
+
+                userEmail = email;
+                document.getElementById('userEmailText').textContent = email;
+                isFirstTime = false; // Logged in successfully
+
+                showToast(result.message || 'Logged in successfully!', 'success');
+                goToStep(5);
+            } catch (err) {
+                console.error('Login error:', err);
+                loginError.textContent = err.message || 'Invalid email or password.';
+                loginError.style.display = 'flex';
+                showToast(err.message || 'Login failed.', 'error');
+                loginSubmitBtn.disabled = false;
+            } finally {
+                loginSpinner.classList.add('hide');
+            }
+        });
+
+        loginEmailInput.addEventListener('input', () => {
+            loginError.style.display = 'none';
+        });
+        loginPasswordInput.addEventListener('input', () => {
+            loginError.style.display = 'none';
+        });
+    }
+
+    // --- SET PASSWORD FORM SUBMISSION ---
+    const passwordForm = document.getElementById('passwordForm');
+    const passwordInput = document.getElementById('passwordInput');
+    const confirmPasswordInput = document.getElementById('confirmPasswordInput');
+    const passwordError = document.getElementById('passwordError');
+    const passwordSubmitBtn = document.getElementById('passwordSubmitBtn');
+    const passwordSpinner = document.getElementById('passwordSpinner');
+
+    if (passwordForm) {
+        passwordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+
+            if (password.length < 6) {
+                passwordError.textContent = 'Password must be at least 6 characters.';
+                passwordError.style.display = 'flex';
+                passwordInput.focus();
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                passwordError.textContent = 'Passwords do not match.';
+                passwordError.style.display = 'flex';
+                confirmPasswordInput.focus();
+                return;
+            }
+
+            passwordError.style.display = 'none';
+            passwordSubmitBtn.disabled = true;
+            passwordSpinner.classList.remove('hide');
+
+            try {
+                const response = await fetch('/api/set-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email: userEmail, password })
+                });
+
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Failed to set password.');
+                }
+
+                showToast('Password saved successfully!', 'success');
+                goToStep(5);
+            } catch (err) {
+                console.error('Set password error:', err);
+                passwordError.textContent = err.message || 'Failed to save password. Please try again.';
+                passwordError.style.display = 'flex';
+                showToast(err.message || 'Failed to save password.', 'error');
+                passwordSubmitBtn.disabled = false;
+            } finally {
+                passwordSpinner.classList.add('hide');
+            }
+        });
+
+        passwordInput.addEventListener('input', () => {
+            passwordError.style.display = 'none';
+        });
+        confirmPasswordInput.addEventListener('input', () => {
+            passwordError.style.display = 'none';
+        });
+    }
 
     // Initialize Page
     goToStep(1);

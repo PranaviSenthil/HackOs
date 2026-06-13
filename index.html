@@ -105,7 +105,7 @@
                     <span class="logo-subtitle">Build Together. Win Together.</span>
                 </div>
             </div>
-            <div class="header-action">
+            <div class="header-action" id="loginToggleContainer">
                 Already have an account? <a href="#" class="login-link" id="loginLink">Log in</a>
             </div>
         </header>
@@ -120,26 +120,59 @@
                         <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
                     </svg>
                 </div>
-                <h2>Get Started</h2>
-                <p class="subtitle">Enter your email to kickstart your hackathon journey on HackOS.</p>
 
-                <form id="emailForm" class="form-group" novalidate>
-                    <div class="input-wrapper">
-                        <input type="email" id="emailInput" required autocomplete="off" placeholder=" ">
-                        <label for="emailInput">Email Address</label>
-                        <span class="input-glow"></span>
-                        <div class="validation-message" id="emailError">Please enter a valid email address.</div>
-                    </div>
-                    
-                    <button type="submit" class="btn btn-primary" id="emailSubmitBtn">
-                        <span>Send Verification Code</span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-arrow">
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                            <polyline points="12 5 19 12 12 19"></polyline>
-                        </svg>
-                        <div class="spinner hide" id="emailSpinner"></div>
-                    </button>
-                </form>
+                <!-- Sign Up Form Wrapper -->
+                <div id="signupFormWrapper" style="width: 100%;">
+                    <h2>Get Started</h2>
+                    <p class="subtitle">Enter your email to kickstart your hackathon journey on HackOS.</p>
+
+                    <form id="emailForm" class="form-group" novalidate>
+                        <div class="input-wrapper">
+                            <input type="email" id="emailInput" required autocomplete="off" placeholder=" ">
+                            <label for="emailInput">Email Address</label>
+                            <span class="input-glow"></span>
+                            <div class="validation-message" id="emailError">Please enter a valid email address.</div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary" id="emailSubmitBtn">
+                            <span>Send Verification Code</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-arrow">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                            <div class="spinner hide" id="emailSpinner"></div>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Login Form Wrapper (hidden by default) -->
+                <div id="loginFormWrapper" style="display: none; width: 100%;">
+                    <h2>Welcome Back</h2>
+                    <p class="subtitle">Enter your credentials to access your HackOS dashboard.</p>
+
+                    <form id="loginForm" class="form-group" novalidate>
+                        <div class="input-wrapper">
+                            <input type="email" id="loginEmailInput" required autocomplete="email" placeholder=" ">
+                            <label for="loginEmailInput">Email Address</label>
+                            <span class="input-glow"></span>
+                        </div>
+                        <div class="input-wrapper" style="margin-top: 15px;">
+                            <input type="password" id="loginPasswordInput" required autocomplete="current-password" placeholder=" ">
+                            <label for="loginPasswordInput">Password</label>
+                            <span class="input-glow"></span>
+                            <div class="validation-message" id="loginError">Invalid email or password.</div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary" id="loginSubmitBtn">
+                            <span>Log In</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-arrow">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                            <div class="spinner hide" id="loginSpinner"></div>
+                        </button>
+                    </form>
+                </div>
 
                 <div class="info-banner">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="info-icon">
@@ -181,7 +214,7 @@
 
                 <div class="resend-container">
                     Didn't receive the code? 
-                    <button type="button" class="btn-link" id="resendOtpBtn" disabled>Resend OTP (<span id="otpTimer">45</span>s)</button>
+                    <button type="button" class="btn-link" id="resendOtpBtn" disabled>Resend OTP (<span id="otpTimer">60</span>s)</button>
                 </div>
 
                 <button type="button" class="btn btn-primary" id="otpSubmitBtn" disabled>
@@ -284,6 +317,41 @@
                     </svg>
                     <span>This helps us keep HackOS safe and secure for everyone.</span>
                 </div>
+            </section>
+
+            <!-- STEP 3.5 / 5: SET PASSWORD -->
+            <section class="step-card" id="password-card">
+                <div class="step-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </div>
+                <h2>Set Password</h2>
+                <p class="subtitle">Secure your HackOS account by creating a password.</p>
+
+                <form id="passwordForm" class="form-group" novalidate>
+                    <div class="input-wrapper">
+                        <input type="password" id="passwordInput" required autocomplete="new-password" placeholder=" ">
+                        <label for="passwordInput">Password (min 6 chars)</label>
+                        <span class="input-glow"></span>
+                    </div>
+                    <div class="input-wrapper" style="margin-top: 15px;">
+                        <input type="password" id="confirmPasswordInput" required autocomplete="new-password" placeholder=" ">
+                        <label for="confirmPasswordInput">Confirm Password</label>
+                        <span class="input-glow"></span>
+                        <div class="validation-message" id="passwordError">Passwords must match and be at least 6 characters.</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" id="passwordSubmitBtn">
+                        <span>Save & Continue</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-arrow">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                        <div class="spinner hide" id="passwordSpinner"></div>
+                    </button>
+                </form>
             </section>
 
             <!-- STEP 4: SUCCESS & ONBOARDING START -->
